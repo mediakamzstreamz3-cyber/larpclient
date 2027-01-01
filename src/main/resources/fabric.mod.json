@@ -6,5 +6,5 @@
   "environment": "client",
   "entrypoints": { "client": ["larp.LarpClient"] },
   "mixins": ["larp.mixins.json"],
-  "depends": { "minecraft": "~26.4", "fabric-api": "*", "java": ">=25" }
+  "depends": { "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
 }

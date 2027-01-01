@@ -3,7 +3,7 @@ package larp;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,21 +21,21 @@ public class LarpClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
-    KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.larpclient.menu", InputConstants.Type.KEYBOARD,
+    KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        "key.larpclient.menu", InputConstants.Type.KEYSYM,
         InputConstants.KEY_RSHIFT, KeyMapping.Category.MISC));
 
-    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "hud"), g -> {
+    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "hud"), (g, delta) -> {
       var font = Minecraft.getInstance().font;
-      g.text(font, "Larp Client", 4, 4, 0xFF55FFAA);
+      g.drawString(font, "Larp Client", 4, 4, 0xFF55FFAA);
       int y = 16;
       for (Module m : Module.values()) {
-        if (m.on) { g.text(font, m.label, 4, y, 0xFFFFFFFF); y += 10; }
+        if (m.on) { g.drawString(font, m.label, 4, y, 0xFFFFFFFF); y += 10; }
       }
     });
 
     Spotify.start();
-    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "spotify"), g -> {
+    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "spotify"), (g, delta) -> {
       String song = Spotify.title;
       // Paused or idle, the window is just called "Spotify ..."
       if (!Module.SPOTIFY.on || song.isEmpty() || song.startsWith("Spotify")) return;
@@ -47,12 +47,12 @@ public class LarpClient implements ClientModInitializer {
       int x = g.guiWidth() - w - 4;
       g.fill(x, 4, x + w, 30, 0xB0101010);
       g.fill(x, 4, x + 2, 30, 0xFF1DB954);
-      g.text(font, track, x + 7, 8, 0xFFFFFFFF);
-      g.text(font, artist, x + 7, 19, 0xFFAAAAAA);
+      g.drawString(font, track, x + 7, 8, 0xFFFFFFFF);
+      g.drawString(font, artist, x + 7, 19, 0xFFAAAAAA);
     });
 
     ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-      while (menu.consumeClick()) mc.gui.setScreen(new ClickGui());
+      while (menu.consumeClick()) mc.setScreen(new ClickGui());
       if (mc.player != null && mc.level != null) tick(mc, mc.player);
     });
   }
@@ -86,7 +86,7 @@ public class LarpClient implements ClientModInitializer {
       for (Entity e : mc.level.entitiesForRendering()) {
         if (e != p && e instanceof LivingEntity t && t.isAlive() && p.distanceTo(t) <= 3) {
           mc.gameMode.attack(p, t);
-          p.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+          p.swing(InteractionHand.MAIN_HAND);
           break;
         }
       }
