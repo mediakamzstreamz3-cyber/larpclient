@@ -25,7 +25,7 @@ public class LarpClient implements ClientModInitializer {
         "key.larpclient.menu", InputConstants.Type.KEYBOARD,
         InputConstants.KEY_RSHIFT, KeyMapping.Category.MISC));
 
-    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "hud"), (g, delta) -> {
+    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "hud"), g -> {
       var font = Minecraft.getInstance().font;
       g.text(font, "Larp Client", 4, 4, 0xFF55FFAA);
       int y = 16;
@@ -35,7 +35,7 @@ public class LarpClient implements ClientModInitializer {
     });
 
     Spotify.start();
-    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "spotify"), (g, delta) -> {
+    HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("larpclient", "spotify"), g -> {
       String song = Spotify.title;
       // Paused or idle, the window is just called "Spotify ..."
       if (!Module.SPOTIFY.on || song.isEmpty() || song.startsWith("Spotify")) return;
@@ -86,7 +86,7 @@ public class LarpClient implements ClientModInitializer {
       for (Entity e : mc.level.entitiesForRendering()) {
         if (e != p && e instanceof LivingEntity t && t.isAlive() && p.distanceTo(t) <= 3) {
           mc.gameMode.attack(p, t);
-          p.swing(InteractionHand.MAIN_HAND);
+          p.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
           break;
         }
       }
